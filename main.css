@@ -10,7 +10,7 @@ body { font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
   line-height: 1.1;
 }
 
-/* Widżet w OBS */
+/* Widżet w OBS / Streamlabs */
 .widget { background: transparent; overflow: hidden; }
 .widget #time {
   font-size: 28vw;
@@ -19,7 +19,7 @@ body { font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
 
 /* Panel sterowania */
 .panel { background: #1c2230; padding: 16px; }
-.panel main { max-width: 340px; margin: 0 auto; }
+.panel main { max-width: 380px; margin: 0 auto; }
 .panel #time { font-size: 64px; margin-bottom: 12px; }
 .row { display: flex; gap: 8px; margin-bottom: 8px; }
 
@@ -39,3 +39,8 @@ button.primary { background: #ffd23f; border-color: #ffd23f; color: #1c2230; fon
 button:disabled { opacity: 0.45; cursor: default; }
 :focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
 #msg { min-height: 1.4em; font-size: 14px; color: #ffb4a8; }
+
+.link { margin-top: 20px; padding-top: 16px; border-top: 1px solid #47516b; }
+.link label { display: block; margin-bottom: 8px; font-size: 14px; color: #b9c2d9; }
+.link input { font-size: 13px; }
+.link button { flex: 0 0 auto; font-size: 14px; }

@@ -8,7 +8,7 @@
 </head>
 <body class="panel">
   <main>
-    <output id="time">00:00</output>
+    <output id="time">--:--</output>
 
     <div class="row">
       <input id="value" type="number" min="1" step="1" value="15" aria-label="Czas">
@@ -26,6 +26,14 @@
     </div>
 
     <p id="msg" role="status"></p>
+
+    <section class="link">
+      <label for="widgetUrl">Adres widżetu do wklejenia w Streamlabs (Browser Source)</label>
+      <div class="row">
+        <input id="widgetUrl" type="text" readonly>
+        <button id="copy">Kopiuj</button>
+      </div>
+    </section>
   </main>
   <script src="main.js"></script>
 </body>
