@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: transparent; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+
+    #time {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      font-size: min(28vw, 60vh);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-shadow: 0 0.04em 0.12em rgba(0, 0, 0, 0.75);
+    }
+    #time.long { font-size: min(20vw, 60vh); }
+
+    /* Panel: widoczny tylko, gdy ruszasz myszką w oknie Interact */
+    #controls {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 1.5vmin;
+      background: rgba(28, 34, 48, 0.95);
+      font-size: min(3.5vw, 8vh);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.show #controls { opacity: 1; pointer-events: auto; }
+
+    .row { display: flex; gap: 0.4em; justify-content: center; align-items: center; }
+    .row + .row { margin-top: 0.4em; }
+
+    input, button {
+      font: inherit;
+      padding: 0.2em 0.5em;
+      border: 1px solid #47516b;
+      border-radius: 0.3em;
+      background: #2a3245;
+      color: #fff;
+    }
+    input { width: 3.5em; text-align: center; }
+    button { flex: 1; cursor: pointer; }
+    button#start { background: #ffd23f; border-color: #ffd23f; color: #1c2230; font-weight: 700; }
+    button:disabled { opacity: 0.45; cursor: default; }
+  </style>
+</head>
+<body>
+  <output id="time">00:00</output>
+
+  <form id="controls">
+    <div class="row">
+      <input id="h" type="number" min="0" value="0" aria-label="Godziny"> godz.
+      <input id="m" type="number" min="0" value="15" aria-label="Minuty"> min.
+      <input id="s" type="number" min="0" value="0" aria-label="Sekundy"> sek.
+    </div>
+    <div class="row">
+      <button id="start" type="submit">Start</button>
+      <button id="pause" type="button">Pauza</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </form>
+
+  <script>
+    const KEY = "obs-timer-stan";
+    const $ = (id) => document.getElementById(id);
+
+    // endAt: moment zakończenia (gdy odlicza), left: pozostałe ms (gdy stoi)
+    let state = { endAt: null, left: 0 };
+
+    // Zapamiętany stan, żeby odświeżenie źródła nie kasowało timera
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved) state = saved;
+    } catch {}
+
+    function remaining() {
+      return state.endAt ? Math.max(0, state.endAt - Date.now()) : state.left;
+    }
+
+    function render() {
+      const ms = remaining();
+      const total = Math.ceil(ms / 1000);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      $("time").textContent = h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+      $("time").classList.toggle("long", h > 0);
+      $("pause").textContent = !state.endAt && ms > 0 ? "Wznów" : "Pauza";
+      $("pause").disabled = ms === 0;
+    }
+
+    function update(next) {
+      state = next;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      render();
+    }
+
+    $("controls").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ms = (Number($("h").value) * 3600 + Number($("m").value) * 60 + Number($("s").value)) * 1000;
+      if (ms > 0) update({ endAt: Date.now() + ms, left: ms });
+    });
+
+    $("pause").addEventListener("click", () => {
+      const ms = remaining();
+      update(state.endAt ? { endAt: null, left: ms } : { endAt: Date.now() + ms, left: ms });
+    });
+
+    $("reset").addEventListener("click", () => update({ endAt: null, left: 0 }));
+
+    // Panel chowa się sam po 5 s bez ruchu, żeby nie został na streamie
+    let hideTimeout;
+    function hide() {
+      document.body.classList.remove("show");
+      document.activeElement.blur();
+    }
+    function show() {
+      document.body.classList.add("show");
+      clearTimeout(hideTimeout);
+      hideTimeout = setTimeout(hide, 5000);
+    }
+    ["mousemove", "mousedown", "keydown"].forEach((name) => document.addEventListener(name, show));
+    document.documentElement.addEventListener("mouseleave", hide);
+
+    setInterval(render, 200);
+    render();
+  </script>
+</body>
+</html>
